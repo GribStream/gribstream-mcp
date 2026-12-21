@@ -1,0 +1,34 @@
+{
+  "dataset": "gfs",
+  "endpoint": "runs",
+  "request": {
+    "timesList": [
+      "2026-12-10T00:00:00Z",
+      "2026-12-10T06:00:00Z",
+      "2026-12-10T12:00:00Z",
+      "2026-12-10T18:00:00Z"
+    ],
+    "variables": [
+      {
+        "name": "UGRD",
+        "level": "10 m above ground",
+        "alias": "u10_ms",
+        "info": ""
+      },
+      {
+        "name": "VGRD",
+        "level": "10 m above ground",
+        "alias": "v10_ms",
+        "info": ""
+      }
+    ],
+    "coordinates": [
+      {
+        "lat": -35,
+        "lon": -56.25
+      }
+    ],
+    "minLeadTime": "6h",
+    "maxLeadTime": "24h"
+  }
+}

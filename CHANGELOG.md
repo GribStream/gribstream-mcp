@@ -2,6 +2,12 @@
 
 All notable listing and metadata changes for GribStream MCP are tracked here.
 
+## 1.4.0
+
+- Align the public listing with the hosted server. Both initialization bounds on `/runs` are inclusive. The upper valid-time bound on `/timeseries` stays exclusive.
+- Document the 1.2 discovery filters, native coordinates and the 1.3 structured list results for strict clients.
+- Add validated examples for a historical cutoff, a single ensemble run and a four-run wind comparison. Check the listing against the public server card before a registry release.
+
 ## 1.1.4 - 2026-08-17
 
 - Renamed the public listing to GribStream Weather MCP and clarified its NOAA and ECMWF forecast-data coverage.

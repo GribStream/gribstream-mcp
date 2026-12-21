@@ -1,0 +1,31 @@
+{
+  "dataset": "gefsatmos",
+  "endpoint": "runs",
+  "request": {
+    "forecastedFrom": "2026-04-04T00:00:00Z",
+    "forecastedUntil": "2026-04-04T00:00:00Z",
+    "variables": [
+      {
+        "name": "TMP",
+        "level": "2 m above ground",
+        "alias": "temp_k",
+        "info": ""
+      }
+    ],
+    "coordinates": [
+      {
+        "lat": 40.7128,
+        "lon": -74.006,
+        "name": "New York"
+      }
+    ],
+    "minLeadTime": "0h",
+    "maxLeadTime": "24h",
+    "members": [
+      0,
+      1,
+      2,
+      3
+    ]
+  }
+}

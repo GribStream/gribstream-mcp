@@ -9,6 +9,13 @@ Hosted version: 1.4.0
 Server card: https://gribstream.com/.well-known/mcp/server-card.json
 Python examples: https://github.com/GribStream/python-client/tree/main/examples
 
+Worked examples: https://github.com/GribStream/gribstream-mcp/blob/main/examples/request-workflows.md
+
+- Historical forecast backtesting: compare one decision deadline under two delivery delays. Match valid times in https://gribstream.com/ai/montevideo-wind.csv and distinguish revisions from forecast errors.
+- Solar generation: for hourly GFS surface DSWRF, difference energy within each six-hour block of one run before applying the inverter limit. https://gribstream.com/demo/fejsolarkwh01/solar-panel-generation-forecast
+- Offshore wind power: combine UGRD and VGRD at 100 m for each timestamp before applying a turbine curve. https://gribstream.com/demo/north-sea-wind
+- Ensemble spread: specify GEFS members explicitly, count the returned members at each valid time and flag incomplete groups. https://gribstream.com/demo/ensemble-forecast
+
 Planning and time selection:
 
 - Use gribstream_list_datasets with provider, region (minLat, maxLat, minLon, maxLon), shared_parameter, forecast_time, sort_by=resolution and limit as needed. Check discovery.parameter.match before reusing discovery.parameter.request. Static coverage and nominal horizons cannot establish live availability.

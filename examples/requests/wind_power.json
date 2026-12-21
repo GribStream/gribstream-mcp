@@ -1,0 +1,31 @@
+{
+  "dataset": "gfs",
+  "endpoint": "runs",
+  "request": {
+    "timesList": [
+      "2026-06-21T12:00:00Z"
+    ],
+    "variables": [
+      {
+        "name": "UGRD",
+        "level": "100 m above ground",
+        "info": "",
+        "alias": "u100_ms"
+      },
+      {
+        "name": "VGRD",
+        "level": "100 m above ground",
+        "info": "",
+        "alias": "v100_ms"
+      }
+    ],
+    "coordinates": [
+      {
+        "lat": 59,
+        "lon": 0
+      }
+    ],
+    "minLeadTime": "1h",
+    "maxLeadTime": "12h"
+  }
+}

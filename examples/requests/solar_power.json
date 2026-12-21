@@ -1,0 +1,25 @@
+{
+  "dataset": "gfs",
+  "endpoint": "runs",
+  "request": {
+    "timesList": [
+      "2026-06-21T12:00:00Z"
+    ],
+    "variables": [
+      {
+        "name": "DSWRF",
+        "level": "surface",
+        "info": "",
+        "alias": "mean_wm2"
+      }
+    ],
+    "coordinates": [
+      {
+        "lat": 39.75,
+        "lon": -105
+      }
+    ],
+    "minLeadTime": "1h",
+    "maxLeadTime": "12h"
+  }
+}

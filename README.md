@@ -14,11 +14,25 @@ Ten public tools cover discovery, request building and validation. Two read-only
 
 | Task | What to check |
 | --- | --- |
+| [Backtest a day-ahead decision](examples/request-workflows.md#day-ahead-wind-backtest) | Measure how an extra hour of delivery lag changes eight inputs |
+| [Estimate solar generation in Denver](examples/request-workflows.md#solar-generation-in-denver) | Recover sunlight in each hour before applying an inverter limit |
+| [Estimate North Sea wind power](examples/request-workflows.md#north-sea-wind-power) | Compare averaging power with averaging wind speed |
 | [Replay a Houston forecast](examples/request-workflows.md#historical-temperature-cutoff) | Separate model initialization from publication time |
 | [Compare four GEFS members](examples/request-workflows.md#one-ensemble-run) | Use equal run bounds and align valid hours |
 | [Track a Montevideo wind revision](examples/request-workflows.md#wind-revisions-near-montevideo) | Reproduce the change from 6.78 to 8.91 m/s from a public sample |
 
 For client-specific setup see [ChatGPT, Claude, Codex and n8n](https://gribstream.com/ai). For scripted analysis see the [Python client](https://github.com/GribStream/python-client).
+
+## Choose a forecast model
+
+Start with the location, decision time and forecast horizon. Ask the assistant to check coverage and resolve the field on each dataset before comparing values.
+
+| Question to ask your assistant | Model pages |
+| --- | --- |
+| Which global runs cover the same valid hour and have matching lead times? | [NOAA GFS](https://gribstream.com/models/gfs) and [ECMWF IFS](https://gribstream.com/models/ifsoper) |
+| How much do members of one global ensemble disagree about temperature? | [GEFS atmospheric members](https://gribstream.com/models/gefsatmos) |
+| For a site in the contiguous US, how does an individual short-range forecast compare with the national blend? | [HRRR](https://gribstream.com/models/hrrr) and [NBM](https://gribstream.com/models/nbm) |
+| Which regional models cover my site in France and report the same precipitation interval? | [DWD ICON-EU](https://gribstream.com/models/iconeu) and [Météo-France AROME](https://gribstream.com/models/aromefrance) |
 
 ## Connect
 

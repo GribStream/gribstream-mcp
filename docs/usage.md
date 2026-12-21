@@ -29,7 +29,7 @@ Scopes: leave empty
 Resource or audience, if requested: https://gribstream.com/mcp
 ```
 
-The OAuth flow asks you to sign in to GribStream and select an active API token for live MCP queries. The MCP client receives MCP OAuth tokens; it does not receive your raw GribStream API token.
+Sign in and approve the token shown on the consent page. When only one token is active the picker may be skipped. The client receives MCP OAuth tokens. Keep your GribStream API key out of chat.
 
 If a setup form requires a non-empty client secret, it is asking for a confidential-client OAuth flow. GribStream MCP uses a public OAuth client with PKCE and `token_endpoint_auth_method` set to `none`.
 
@@ -44,6 +44,26 @@ Create tokens from:
 ```text
 https://gribstream.com/app/dashboard
 ```
+
+The generated shell commands use `GRIBSTREAM_API_TOKEN`. The [Python client](https://github.com/GribStream/python-client) reads `GRIBSTREAM_API_KEY`.
+
+## Find models near a point
+
+Try these arguments with `gribstream_list_datasets`. The region covers central Houston.
+
+```json
+{
+  "provider": "NOAA",
+  "region": {"minLat": 29.7, "maxLat": 29.8, "minLon": -95.4, "maxLon": -95.3},
+  "shared_parameter": "temperature_2m",
+  "sort_by": "resolution",
+  "limit": 5
+}
+```
+
+This ranks candidate grids by approximate resolution. It can return both NBM forecasts and RTMA analyses. For a future target set `forecast_time` with an explicit UTC offset. Check the dataset type, geography and time coverage before choosing. Catalog matches alone cannot confirm that a run is available.
+
+In a strict client such as n8n, read `structuredContent.datasets`. The parameter and shared-parameter lists use `structuredContent.parameters` and `structuredContent.shared_parameters`. Each corresponding text result is a JSON array. For a shared variable, check `discovery.parameter.match` for approximations and copy `discovery.parameter.request`, including any expressions. Preserve exact selector strings, including empty `info` values.
 
 ## Common Workflow
 
@@ -81,9 +101,16 @@ For comparison or plotting workflows:
 
 ## Endpoint Choice
 
-Use `/timeseries` for values by valid time.
+| Tool endpoint | Range | Meaning of `timesList` |
+| --- | --- | --- |
+| `/timeseries` | `fromTime` inclusive, `untilTime` exclusive | Specific valid times |
+| `/runs` | `forecastedFrom` and `forecastedUntil` both inclusive | Specific model initializations |
 
-Use `/runs` when comparing how forecasts changed across model runs or when working with forecast-aging workflows.
+Use a list or a range. All timestamps need explicit offsets. Setting both run bounds to the same instant selects a single run. For historical simulations use `asOf` on `/timeseries` to restrict model initialization. Publication and indexing can occur later.
+
+For grid alignment, add `"includeMetadata": ["native_coordinate"]` to the request on supported datasets. Compare `native_lat` and `native_lon` with your requested coordinates. The optional `index_updated_at` field describes an index update and cannot prove when the data first became available.
+
+If validation returns `valid: false`, inspect `errors` before querying. For a valid request with no matching rows, verify the dataset's archive and time axis before expanding the time window. An empty result is different from a weather value of zero.
 
 ## Example Prompts
 

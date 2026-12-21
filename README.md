@@ -2,38 +2,23 @@
 
 [![MCP Badge](https://lobehub.com/badge/mcp/gribstream-gribstream-mcp)](https://lobehub.com/mcp/gribstream-gribstream-mcp)
 
-GribStream Weather MCP is a hosted Model Context Protocol server for AI access to weather forecast data from GribStream, including NOAA and ECMWF model output.
+Connect an assistant to [GribStream](https://gribstream.com/) to find a weather model, build a validated request or retrieve forecasts. The hosted server runs **1.4.0** over Streamable HTTP at `https://gribstream.com/mcp`. This repository contains its public listing, client setup and worked examples.
 
-It helps AI agents discover forecast datasets such as NOAA GFS, HRRR, and NBM or ECMWF IFS, resolve exact forecast variables and levels, validate request bodies, build runnable GribStream Weather API requests, and execute live read-only weather queries after OAuth authorization.
+**Try it without a token** after connecting your client.
 
-Official GribStream weather API homepage:
+> Find NOAA datasets covering Houston with a 2 m temperature field. Compare the three finest grids, tell me which are forecasts and which are analyses, then build a request for one point. Stop before fetching data.
 
-```text
-https://gribstream.com/
-```
+Ten public tools cover discovery, request building and validation. Two read-only query tools fetch weather values after OAuth and consume credits on the selected GribStream token. You can inspect the [server card](https://gribstream.com/.well-known/mcp/server-card.json) without signing in.
 
-Hosted MCP endpoint:
+## Worked examples
 
-```text
-https://gribstream.com/mcp
-```
+| Task | What to check |
+| --- | --- |
+| [Replay a Houston forecast](examples/request-workflows.md#historical-temperature-cutoff) | Separate model initialization from publication time |
+| [Compare four GEFS members](examples/request-workflows.md#one-ensemble-run) | Use equal run bounds and align valid hours |
+| [Track a Montevideo wind revision](examples/request-workflows.md#wind-revisions-near-montevideo) | Reproduce the change from 6.78 to 8.91 m/s from a public sample |
 
-## Use Cases
-
-Use GribStream MCP when you want an AI tool to:
-
-- List public GribStream weather datasets.
-- Choose a NOAA, ECMWF, or other forecast model for a region, horizon, or weather task.
-- Query GFS, HRRR, NBM, IFS, and other numerical weather prediction model data exposed by GribStream.
-- Find exact variable selectors, levels, and aliases.
-- Build a `/timeseries` request for values by valid time.
-- Build a `/runs` request to compare forecasts across model runs.
-- Validate a GribStream API request before running it.
-- Execute live `/timeseries` or `/runs` queries after OAuth authorization.
-- Retrieve dense forecast grids as downloadable files without embedding the complete result in the conversation.
-- Generate a copy-pasteable `curl` command for the GribStream Weather API.
-
-The hosted MCP server exposes discovery, selector lookup, request building, and validation tools before OAuth. Live `/timeseries` and `/runs` query tools require OAuth. Tool descriptions begin with either `NO AUTH / PUBLIC / READ-ONLY` or `AUTH REQUIRED / DATA QUERY` so AI clients can route metadata tasks and live data-query tasks correctly. When a client connects through OAuth, GribStream asks the user to sign in and select an active GribStream API token. MCP access tokens are scoped to that selected API token, and the raw API token is not shown to the MCP client.
+For client-specific setup see [ChatGPT, Claude, Codex and n8n](https://gribstream.com/ai). For scripted analysis see the [Python client](https://github.com/GribStream/python-client).
 
 ## Connect
 
@@ -105,6 +90,8 @@ https://gribstream.com/.well-known/oauth-authorization-server
 
 The OAuth client is public and uses PKCE with `token_endpoint_auth_method` set to `none`. Native desktop clients may use loopback redirect URIs such as `http://localhost:{port}/...`, `http://127.0.0.1:{port}/...`, or `http://[::1]:{port}/...`. A setup form that requires a non-empty client secret is asking for a confidential-client flow and is not compatible with this public MCP OAuth flow.
 
+If the tool list still shows only the older dataset filters, refresh your client's tool metadata or reconnect and start a new conversation. Compare `serverInfo.version` with the [server card](https://gribstream.com/.well-known/mcp/server-card.json).
+
 ## Server Features
 
 LobeHub and other MCP crawlers may call MCP tools "skills". The live GribStream MCP server exposes the following skills/tools, prompts, and resources.
@@ -113,7 +100,7 @@ LobeHub and other MCP crawlers may call MCP tools "skills". The live GribStream 
 
 | Name | Auth | Description |
 | --- | --- | --- |
-| `gribstream_list_datasets` | No auth, public, read-only | List public GribStream datasets and metadata. |
+| `gribstream_list_datasets` | No auth, public, read-only | Filter by provider, region, forecast time and shared variable. Rank by nominal resolution. |
 | `gribstream_get_dataset` | No auth, public, read-only | Get full public metadata for one dataset code. |
 | `gribstream_list_parameters` | No auth, public, read-only | List parameter summaries for one dataset. |
 | `gribstream_get_parameter` | No auth, public, read-only | Get detailed metadata and exact selector variations for one dataset parameter. |

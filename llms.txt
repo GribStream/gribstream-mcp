@@ -5,6 +5,18 @@ GribStream MCP is a hosted remote Model Context Protocol server for weather fore
 Endpoint: https://gribstream.com/mcp
 
 Transport: Streamable HTTP
+Hosted version: 1.4.0
+Server card: https://gribstream.com/.well-known/mcp/server-card.json
+Python examples: https://github.com/GribStream/python-client/tree/main/examples
+
+Planning and time selection:
+
+- Use gribstream_list_datasets with provider, region (minLat, maxLat, minLon, maxLon), shared_parameter, forecast_time, sort_by=resolution and limit as needed. Check discovery.parameter.match before reusing discovery.parameter.request. Static coverage and nominal horizons cannot establish live availability.
+- Read structuredContent.datasets, structuredContent.parameters and structuredContent.shared_parameters for list results. The corresponding JSON text contains arrays.
+- /timeseries selects valid times from fromTime up to but excluding untilTime. asOf restricts run initialization time. Account for publication and ingestion lag separately.
+- /runs selects model initialization times. Both forecastedFrom and forecastedUntil are inclusive. Use equal bounds to select one run.
+- timesList replaces a range on the selected time axis. Use timestamps with explicit offsets. Align forecasts by forecasted_time before comparing runs.
+- includeMetadata accepts native_coordinate and index_updated_at. The index timestamp cannot establish first availability.
 
 Official GribStream weather API homepage: https://gribstream.com/
 
@@ -38,7 +50,7 @@ LobeHub quick import JSON:
   }
 }
 
-The hosted MCP server exposes discovery, selector lookup, request-building, and validation tools before OAuth. Live /timeseries and /runs query tools require OAuth. Tool descriptions start with either "NO AUTH / PUBLIC / READ-ONLY" or "AUTH REQUIRED / DATA QUERY". During authorization, GribStream asks the user to sign in and select an active GribStream API token. The MCP client receives MCP OAuth tokens, not the raw GribStream API token. Queries are read-only and count against the selected API token quota.
+The hosted MCP server exposes discovery, selector lookup, request-building, and validation tools before OAuth. Live /timeseries and /runs query tools require OAuth. Tool descriptions start with either "NO AUTH / PUBLIC / READ-ONLY" or "AUTH REQUIRED / DATA QUERY". During authorization, sign in and approve access to an active token. With one active token the picker may be skipped. The MCP client receives MCP OAuth tokens, not the raw GribStream API token. Queries are read-only and count against the selected API token quota.
 
 Skill List / Tools:
 

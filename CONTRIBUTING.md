@@ -20,5 +20,10 @@ https://gribstream.com/mcp
 ## Checks
 
 ```bash
-python -m json.tool server.json >/dev/null
+python -m pip install "jsonschema>=4.18,<5"
+python scripts/check_listing.py
 ```
+
+The check reads the public registry schema and GribStream server card. It compares the hosted version, tools, authentication, prompts and resources against this listing, then checks the JSON examples against the advertised input schemas. It needs network access and no credentials. It runs on pull requests and can be started manually after a server release.
+
+Before release, also pass each file in `examples/requests` to the public `gribstream_validate_request` tool. A schema check alone cannot check dataset selectors. Review warnings and update `CHANGELOG.md`. Publishing to the registry is a separate step after merge.

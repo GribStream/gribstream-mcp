@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.gribstream/mcp",
   "title": "GribStream Weather MCP",
-  "description": "NOAA and ECMWF weather forecast MCP for discovery, validation, and GribStream OAuth queries.",
-  "version": "1.1.4",
+  "description": "Find weather datasets, compare archived forecast runs and query NOAA and ECMWF models with OAuth.",
+  "version": "1.4.0",
   "websiteUrl": "https://gribstream.com/",
   "icons": [
     {

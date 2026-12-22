@@ -2,13 +2,13 @@
 
 [![MCP Badge](https://lobehub.com/badge/mcp/gribstream-gribstream-mcp)](https://lobehub.com/mcp/gribstream-gribstream-mcp)
 
-Connect an assistant to [GribStream](https://gribstream.com/) to find a weather model, build a validated request or retrieve forecasts. The hosted server runs **1.4.0** over Streamable HTTP at `https://gribstream.com/mcp`. This repository contains its public listing, client setup and worked examples.
+Connect an assistant to [GribStream](https://gribstream.com/) to find a weather model, build a validated request or retrieve forecasts. The hosted server runs **1.5.0** over Streamable HTTP at `https://gribstream.com/mcp`. This repository contains its public listing, client setup and worked examples.
 
 **Try it without a token** after connecting your client.
 
 > Find NOAA datasets covering Houston with a 2 m temperature field. Compare the three finest grids, tell me which are forecasts and which are analyses, then build a request for one point. Stop before fetching data.
 
-Ten public tools cover discovery, request building and validation. Two read-only query tools fetch weather values after OAuth and consume credits on the selected GribStream token. You can inspect the [server card](https://gribstream.com/.well-known/mcp/server-card.json) without signing in.
+Ten public tools cover discovery, request building and validation. The two weather query tools require OAuth and use credits on the selected GribStream token. You can inspect the [server card](https://gribstream.com/.well-known/mcp/server-card.json) without signing in.
 
 ## Worked examples
 
@@ -104,6 +104,8 @@ https://gribstream.com/.well-known/oauth-authorization-server
 
 The OAuth client is public and uses PKCE with `token_endpoint_auth_method` set to `none`. Native desktop clients may use loopback redirect URIs such as `http://localhost:{port}/...`, `http://127.0.0.1:{port}/...`, or `http://[::1]:{port}/...`. A setup form that requires a non-empty client secret is asking for a confidential-client flow and is not compatible with this public MCP OAuth flow.
 
+If your client reports `invalid_grant` after a token refresh, reconnect GribStream in that client. If you maintain a client, see [how to handle token rotation](examples/client-config.md#token-rotation).
+
 If the tool list still shows only the older dataset filters, refresh your client's tool metadata or reconnect and start a new conversation. Compare `serverInfo.version` with the [server card](https://gribstream.com/.well-known/mcp/server-card.json).
 
 ## Server Features
@@ -127,7 +129,7 @@ LobeHub and other MCP crawlers may call MCP tools "skills". The live GribStream 
 | `gribstream_query_timeseries` | OAuth required, data query | Execute an authenticated `/timeseries` request and return actual weather values. |
 | `gribstream_query_runs` | OAuth required, data query | Execute an authenticated `/runs` request and return actual weather values across model runs. |
 
-Public read-only skills/tools are visible before OAuth. OAuth live query skills/tools may be hidden from `tools/list` until the client completes OAuth or sends a valid `Authorization: Bearer` token.
+The hosted server lists all 12 tools before sign-in. Only `gribstream_query_timeseries` and `gribstream_query_runs` require authorization to run.
 
 ### Prompt List
 
@@ -149,6 +151,8 @@ Public read-only skills/tools are visible before OAuth. OAuth live query skills/
 | `gribstream://skill/gribstream-query` | `text/markdown` | Vendor-neutral behavioral instructions for AI tools using GribStream. |
 
 ### Live Query Output
+
+Generated curl commands use `--compressed` to request and decode gzip automatically. Uncompressed responses still work. The inline size limit is unchanged.
 
 Authenticated live query tools support CSV, JSON, NDJSON, and Parquet results. Small CSV, JSON, and NDJSON results can be returned inline. Set `delivery=url` for dense grids or large results to receive a short-lived signed HTTPS `resource_link` to the complete file instead.
 

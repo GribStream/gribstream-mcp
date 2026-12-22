@@ -2,6 +2,12 @@
 
 All notable listing and metadata changes for GribStream MCP are tracked here.
 
+## 1.5.0
+
+- Align the listing with the hosted server. Generated curl commands now request optional gzip compression with `--compressed`. Inline size limits are unchanged.
+- Document single-use OAuth authorization codes, refresh token rotation and how to reconnect after a failed refresh.
+- Clarify that all 12 tools are visible before sign-in. The two weather queries require OAuth and use credits.
+
 ## 1.4.0
 
 - Align the public listing with the hosted server. Both initialization bounds on `/runs` are inclusive. The upper valid-time bound on `/timeseries` stays exclusive.

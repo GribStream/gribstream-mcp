@@ -78,6 +78,14 @@ Native desktop clients can use loopback redirect URIs on `localhost`, `127.0.0.1
 
 If the client requires a non-empty client secret, it is not using the public-client OAuth flow supported by GribStream MCP.
 
+## Token rotation
+
+If you implement OAuth in your client, exchange each authorization code once. Send token requests as form-encoded POST bodies to `https://gribstream.com/token`. Put each parameter in the body once and leave the query string empty.
+
+Allow only one refresh at a time per connection. If two requests need a new access token, have both wait for the same refresh. Save the new access and refresh tokens together before releasing the waiting requests.
+
+Reusing an already consumed authorization code or refresh token can revoke that connection, including the newest access token. If the response was lost, reconnect instead of retrying the same credential. Other connections remain active.
+
 ## Usage Prompt
 
 After connecting, try:

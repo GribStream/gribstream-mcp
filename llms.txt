@@ -1,11 +1,11 @@
 # GribStream MCP
 
-GribStream MCP is a hosted remote Model Context Protocol server for weather forecast data. It helps AI tools discover GribStream datasets, inspect exact forecast variables and levels, validate request bodies, generate runnable GribStream Weather API requests, and run live read-only weather queries after OAuth authorization.
+GribStream MCP is a hosted remote Model Context Protocol server for weather forecast data. It helps AI tools discover GribStream datasets, inspect exact forecast variables and levels, validate request bodies, generate runnable GribStream Weather API requests, and retrieve weather data after OAuth authorization.
 
 Endpoint: https://gribstream.com/mcp
 
 Transport: Streamable HTTP
-Hosted version: 1.4.0
+Hosted version: 1.5.0
 Server card: https://gribstream.com/.well-known/mcp/server-card.json
 Python examples: https://github.com/GribStream/python-client/tree/main/examples
 
@@ -57,7 +57,9 @@ LobeHub quick import JSON:
   }
 }
 
-The hosted MCP server exposes discovery, selector lookup, request-building, and validation tools before OAuth. Live /timeseries and /runs query tools require OAuth. Tool descriptions start with either "NO AUTH / PUBLIC / READ-ONLY" or "AUTH REQUIRED / DATA QUERY". During authorization, sign in and approve access to an active token. With one active token the picker may be skipped. The MCP client receives MCP OAuth tokens, not the raw GribStream API token. Queries are read-only and count against the selected API token quota.
+The hosted MCP server exposes discovery, selector lookup, request-building, and validation tools before OAuth. Live /timeseries and /runs query tools require OAuth. Tool descriptions start with either "NO AUTH / PUBLIC / READ-ONLY" or "AUTH REQUIRED / DATA QUERY". During authorization, sign in and approve access to an active token. With one active token the picker may be skipped. The MCP client receives MCP OAuth tokens, not the raw GribStream API token. Both query tools use credits on the selected token.
+
+OAuth clients must exchange each authorization code once, run only one refresh at a time per connection and save the new access and refresh tokens together. Reusing a consumed code or refresh token can revoke that connection. Reconnect on invalid_grant.
 
 Skill List / Tools:
 
@@ -91,6 +93,7 @@ Resource List:
 
 Live query output:
 
+- Generated curl commands use --compressed for optional gzip. The inline size limit is unchanged.
 - Live query tools support CSV, JSON, NDJSON, and Parquet.
 - Small CSV, JSON, and NDJSON results can be inline. Set delivery=url for dense grids or large results; Parquet always uses URL delivery.
 - A URL-delivered result contains a short-lived signed HTTPS resource_link. Download that exact URL once without an API token. Do not use resources/read or repeat the weather query to obtain the file.

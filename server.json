@@ -3,7 +3,7 @@
   "name": "com.gribstream/mcp",
   "title": "GribStream Weather MCP",
   "description": "Find weather datasets, compare archived forecast runs and query NOAA and ECMWF models with OAuth.",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "websiteUrl": "https://gribstream.com/",
   "icons": [
     {

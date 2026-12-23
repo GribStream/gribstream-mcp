@@ -23,6 +23,22 @@ Ten public tools cover discovery, request building and validation. The two weath
 
 For client-specific setup see [ChatGPT, Claude, Codex and n8n](https://gribstream.com/ai). For scripted analysis see the [Python client](https://github.com/GribStream/python-client).
 
+## Install the forecast backtesting skill
+
+In a project where you use Codex, Cursor or Claude Code, run the [skills CLI](https://github.com/vercel-labs/skills) and select your agent.
+
+```sh
+npx skills add GribStream/gribstream-mcp --skill forecast-backtesting --project
+```
+
+Start a new session and try this with the [skill](skills/forecast-backtesting/SKILL.md).
+
+> Use the forecast-backtesting skill and its offline Montevideo sample. I freeze tomorrow’s wind forecast at 20 UTC on December 10. If the files arrive 120 minutes after initialization, which run can I use? What changes if the files take one minute longer? Show the largest difference in m/s.
+
+The 18 UTC run arrives exactly on time in the first scenario. In the second, the desk has to use 12 UTC. The largest change is **0.81 m/s** at 18 UTC the next day. Run `python3 skills/forecast-backtesting/scripts/replay.py --delays 120 121` from this checkout to check the numbers.
+
+The replay uses the bundled NOAA data and Python’s standard library. Installing the skill does not connect an account. For new locations, [connect the hosted MCP server](#connect) to validate requests before deciding whether to spend credits on data.
+
 ## Choose a forecast model
 
 Start with the location, decision time and forecast horizon. Ask the assistant to check coverage and resolve the field on each dataset before comparing values.

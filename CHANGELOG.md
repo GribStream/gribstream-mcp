@@ -2,6 +2,10 @@
 
 All notable listing and metadata changes for GribStream MCP are tracked here.
 
+## Unreleased
+
+- Add an installable forecast backtesting skill with an offline Montevideo wind replay and request examples for exact runs and historical cutoffs.
+
 ## 1.5.0
 
 - Align the listing with the hosted server. Generated curl commands now request optional gzip compression with `--compressed`. Inline size limits are unchanged.

@@ -52,6 +52,7 @@ def check(listing, schema, card):
     examples = sorted((ROOT / "examples/requests").glob("*.json"))
     if not examples:
         raise ValueError("Missing validation examples")
+    examples.extend(sorted((ROOT / "skills/forecast-backtesting/assets").glob("*.json")))
     for path in examples:
         data = json.loads(path.read_text(encoding="utf-8"))
         jsonschema.validate(data, tools["gribstream_validate_request"]["inputSchema"])

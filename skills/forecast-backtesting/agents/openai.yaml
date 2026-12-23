@@ -1,0 +1,4 @@
+interface:
+  display_name: "Weather Forecast Backtesting"
+  short_description: "Replay weather forecasts at a decision cutoff"
+  default_prompt: "Use $forecast-backtesting to replay the offline Montevideo wind example with 90 and 150 minutes of publication delay and explain what changes."

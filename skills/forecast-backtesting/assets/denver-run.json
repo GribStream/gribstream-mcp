@@ -1,0 +1,25 @@
+{
+  "dataset": "gfs",
+  "endpoint": "runs",
+  "request": {
+    "timesList": [
+      "2022-12-20T18:00:00Z"
+    ],
+    "minLeadTime": "30h",
+    "maxLeadTime": "30h",
+    "coordinates": [
+      {
+        "lat": 39.75,
+        "lon": -105.0
+      }
+    ],
+    "variables": [
+      {
+        "name": "TMP",
+        "level": "2 m above ground",
+        "alias": "temp_k",
+        "info": ""
+      }
+    ]
+  }
+}

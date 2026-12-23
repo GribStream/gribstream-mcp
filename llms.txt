@@ -9,6 +9,8 @@ Hosted version: 1.5.0
 Server card: https://gribstream.com/.well-known/mcp/server-card.json
 Python examples: https://github.com/GribStream/python-client/tree/main/examples
 
+Installable forecast backtesting skill with an offline GFS replay: https://github.com/GribStream/gribstream-mcp/blob/main/skills/forecast-backtesting/SKILL.md
+
 Worked examples: https://github.com/GribStream/gribstream-mcp/blob/main/examples/request-workflows.md
 
 - Historical forecast backtesting: compare one decision deadline under two delivery delays. Match valid times in https://gribstream.com/ai/montevideo-wind.csv and distinguish revisions from forecast errors.

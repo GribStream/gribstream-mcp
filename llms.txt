@@ -5,7 +5,7 @@ GribStream MCP is a hosted remote Model Context Protocol server for weather fore
 Endpoint: https://gribstream.com/mcp
 
 Transport: Streamable HTTP
-Hosted version: 1.5.0
+Hosted version: 1.7.0
 Server card: https://gribstream.com/.well-known/mcp/server-card.json
 Python examples: https://github.com/GribStream/python-client/tree/main/examples
 
@@ -24,6 +24,7 @@ Planning and time selection:
 - Read structuredContent.datasets, structuredContent.parameters and structuredContent.shared_parameters for list results. The corresponding JSON text contains arrays.
 - /timeseries selects valid times from fromTime up to but excluding untilTime. asOf restricts run initialization time. Account for publication and ingestion lag separately.
 - /runs selects model initialization times. Both forecastedFrom and forecastedUntil are inclusive. Use equal bounds to select one run.
+- On /runs put all requested run starts in request.timesList. Add request.validTime.timesList for exact targets or request.validTime.fromTime inclusive and request.validTime.untilTime exclusive for a target window. Use request.leadTimes for requested offsets such as ["6h","24h"]. Both filters intersect. Keep every matching member and run.
 - timesList replaces a range on the selected time axis. Use timestamps with explicit offsets. Align forecasts by forecasted_time before comparing runs.
 - includeMetadata accepts native_coordinate and index_updated_at. The index timestamp cannot establish first availability.
 
@@ -95,14 +96,10 @@ Resource List:
 
 Live query output:
 
-- Generated curl commands use --compressed for optional gzip. The inline size limit is unchanged.
-- Live query tools support CSV, JSON, NDJSON, and Parquet.
-- Small CSV, JSON, and NDJSON results can be inline. Set delivery=url for dense grids or large results; Parquet always uses URL delivery.
-- A URL-delivered result contains a short-lived signed HTTPS resource_link. Download that exact URL once without an API token. Do not use resources/read or repeat the weather query to obtain the file.
-- The 10,000,000-byte max_bytes limit applies only to inline MCP results. Omit max_bytes with delivery=url; URL artifacts use a separate server-configured limit.
-- For dense grids, prefer application/vnd.apache.parquet only when a compatible reader is already available; otherwise use text/csv with delivery=url. Do not install a dependency or write a Parquet parser solely for one result.
-- Use one grid request. Only split after a real limit error, splitting time first, variables second, and coordinates or space last.
-- structuredContent includes result metadata such as content_type, rows, bytes, columns, schema, delivery, cache_hit, signed_url_expires_at, uri, and suggested_filename when applicable. Inline resources also include a preview, request_hash, response_hash, and result_hash.
-- Use structuredContent.suggested_filename when saving or downloading multiple query results so files from different models or repeated requests do not overwrite each other.
-- Sort /timeseries rows by forecasted_time before plotting or comparing time series.
-- Sort /runs rows by forecasted_at and forecasted_time before plotting or comparing model-run history.
+- Use inline CSV for chat. Both live tools default to plain CSV. Plain JSON returns structuredContent. Plain CSV and NDJSON return text resources.
+- For a dense grid with local file tools, set compression=gzip alongside dataset and request. Read the saved .gz.txt file locally, decode base64 once and decompress gzip. Never paste encoded file contents into chat or code.
+- max_bytes limits original inline bytes. The default and maximum are 10000000 for plain results or 100000000 for gzip. The encoded file cannot exceed 10000000 bytes.
+- Use delivery=url only for downloads in clients with HTTPS access. Parquet requires URL delivery. Omit compression and max_bytes for links. Download the exact signed link once without an API token and keep it private.
+- Reuse the existing result. Each weather query uses quota. A host may replay a query during file approval. Save files using structuredContent.suggested_filename when provided.
+- Request one grid within the account limit. If needed split by time first, variables second and space last.
+- Sort /timeseries by location and forecasted_time. Sort /runs by location, forecasted_at, forecasted_time and member. Plot from coordinates with north at the top.

@@ -2,7 +2,7 @@
 
 Start with the CSV links to check the arithmetic offline. If your assistant cannot open links, download the CSV and attach it to your prompt. For a different site or run, ask it to discover the exact selectors and validate the new request first.
 
-The five linked JSON files are complete arguments for `gribstream_validate_request`. Validation checks selectors and request shape without using forecast credits. For live data, send the `dataset` and `request` fields to the matching OAuth query tool. Leave the top-level `endpoint` field out of that call.
+The files in [requests](requests) are complete arguments for `gribstream_validate_request`. Validation checks selectors and request shape without using forecast credits. For live data, send the `dataset` and `request` fields to the matching OAuth query tool. Leave the top-level `endpoint` field out of that call.
 
 ## Day-ahead wind backtest
 
@@ -12,7 +12,7 @@ Use the [public wind forecasts](https://gribstream.com/ai/montevideo-wind.csv). 
 
 The 18 UTC run qualifies at 90 minutes. At 150 minutes the cutoff moves to 17:30 UTC, leaving the 12 UTC run. Across the eight matched targets, the mean absolute change is **0.47 m/s**. The largest is **0.81 m/s** at 18 UTC on December 11. The two delays are assumptions. Only delivery logs could establish which files were available, and only observations could tell us which forecast was closer.
 
-To request the full sample, adapt [the wind revision request](requests/wind_revisions.json) by increasing `maxLeadTime` to `45h`. The earliest initialization needs a 45-hour lead to reach the final target. Keep just the eight target times for each run. [Reproduce the calculation in Python](https://github.com/GribStream/python-client/blob/e0a3732b8b5e259ff929a511a154d43692a730ae/examples/decision_replay.py).
+To request the full sample, adapt [the wind revision request](requests/wind_revisions.json) by listing the eight UTC timestamps from 00 through 21 UTC on December 11 at three-hour intervals in `request.validTime.timesList`. The four run starts stay the same. [Reproduce the calculation in Python](https://github.com/GribStream/python-client/blob/e0a3732b8b5e259ff929a511a154d43692a730ae/examples/decision_replay.py).
 
 ## Solar generation in Denver
 
@@ -58,7 +58,7 @@ In [the GEFS request](requests/ensemble_members.json), both bounds select 00 UTC
 
 > How did the GFS wind forecast near Montevideo for December 11, 2026 at 00 UTC change across the previous day's four runs?
 
-Start with the [public CSV](https://gribstream.com/ai/montevideo-wind.csv) to reproduce the [chart](https://gribstream.com/ai#revisions) without a query. To use the archive, validate [the four-run request](requests/wind_revisions.json). The four `timesList` entries select initialization times. Retain only the target valid hour, then compute `sqrt(u10_ms² + v10_ms²)` and sort by initialization.
+Start with the [public CSV](https://gribstream.com/ai/montevideo-wind.csv) to reproduce the [chart](https://gribstream.com/ai#revisions) without a query. To use the archive, validate [the four-run request](requests/wind_revisions.json). The four `timesList` entries select initialization times. The nested `validTime.timesList` selects the common target. Compute `sqrt(u10_ms² + v10_ms²)` and sort by initialization.
 
 | December 10 run (UTC) | Lead | 10 m speed |
 | --- | ---: | ---: |
@@ -142,38 +142,45 @@ Representative expression fragment:
 
 ## Compare Forecast Runs
 
-User request:
+> How did the GEFS 2 metre temperature forecast for Central Park at 18 UTC on December 31, 2026 change across the 12 and 18 UTC runs on December 29 and the 00 and 06 UTC runs on December 30? Compare all 31 members.
 
-```text
-Compare how GFS forecasts changed across recent runs for one valid time.
-```
+Pass the [full example](requests/central_park_revisions.json) to `gribstream_validate_request`. To fetch values, pass its `dataset` and `request` to `gribstream_query_runs`. Keep all four starts in `request.timesList` and add the common target in `request.validTime.timesList`. With complete coverage, one call returns 124 rows. Sort by run, valid time and member. The offsets are 54, 48, 42 and 36 hours.
 
-Expected MCP workflow:
+Keep the run list and choose one of these filters inside `request`.
 
-1. Use `/runs`, not `/timeseries`.
-2. Treat `timesList`, `forecastedFrom`, and `forecastedUntil` as UTC model run times.
-3. Use `gribstream_build_runs_request`.
-4. Explain that `/runs` is for model-run history and forecast aging workflows.
-5. When comparing saved outputs, keep each MCP result in a separate file using `structuredContent.suggested_filename`.
-6. Sort rows by `forecasted_at` and `forecasted_time` before comparing or plotting.
+| Question | Fields |
+| --- | --- |
+| Which forecasts cover two exact targets? | `"validTime":{"timesList":["2026-12-31T18:00:00Z","2027-01-01T00:00:00Z"]}` |
+| Which forecasts cover the six hours before midnight? | `"validTime":{"fromTime":"2026-12-31T18:00:00Z","untilTime":"2027-01-01T00:00:00Z"}` |
+| What did each run predict 6, 24 and 72 hours ahead? | `"leadTimes":["6h","24h","72h"]` |
+
+Combine the first filter with `"leadTimes":["36h","48h"]` to keep only matching run and target pairs. Missing steps stay missing. The target window includes its start and excludes its end.
 
 ## Dense Grid Visualization
 
-User request:
+> Show me a temperature map for Africa from GFS at noon UTC on December 30, 2026. Cover 37.5° S to 37.25° N and 50° W to 49.75° E at native resolution.
 
-```text
-Using GribStream, plot the latest available ICON-D2 2 metre temperature forecast over Germany at 0.025 degree resolution as a beautiful PNG.
+Use [these arguments](queries/timeseries/gfs_grid.json) with `gribstream_query_timeseries`. This example requests 120,000 points in one grid at 0.25°. Check the account limit before running it. For a free validation, send just `dataset`, `request` and `"endpoint":"timeseries"` to `gribstream_validate_request`.
+
+A client with local Python can read the saved gzip text attachment without putting its contents in chat. Set `filename` to the saved file path.
+
+```python
+import base64
+import csv
+import gzip
+import tempfile
+
+with open(filename, "rb") as source, tempfile.TemporaryFile(dir=".") as compressed:
+    while block := source.read(65536):
+        compressed.write(base64.b64decode(block, validate=True))
+    compressed.seek(0)
+    with gzip.open(compressed, "rt", encoding="utf-8", newline="") as data:
+        cells = {(float(row["lat"]), float(row["lon"])): float(row["t_k"]) - 273.15
+                 for row in csv.DictReader(data) if row["t_k"]}
+print(len(cells), "cells with a temperature in °C")
 ```
 
-Expected MCP workflow:
-
-1. Discover the `icond2` dataset and resolve the exact 2 metre temperature selector, including its `info` value.
-2. Use one `request.grid` at the requested resolution rather than expanding or spatially tiling it in advance.
-3. Use `delivery=url` for the dense result.
-4. Prefer Parquet only when a compatible reader is already available; otherwise use URL-delivered CSV.
-5. Download the exact signed resource link once without an API token and process the saved file locally.
-6. Do not use `resources/read`, repeat the data query merely to materialize the file, install a Parquet dependency, or write a parser for one result.
-7. Sort rows before plotting. Split by time first, variables second, and space last only after an actual API or artifact-size error.
+For complete coverage expect 300 latitudes and 400 longitudes. Build the image from the coordinates with larger latitudes at the top. Leave missing values blank. Reuse the same file for the map and summary statistics.
 
 ## Choose a Dataset
 

@@ -2,7 +2,7 @@
 
 [![MCP Badge](https://lobehub.com/badge/mcp/gribstream-gribstream-mcp)](https://lobehub.com/mcp/gribstream-gribstream-mcp)
 
-Connect an assistant to [GribStream](https://gribstream.com/) to find a weather model, build a validated request or retrieve forecasts. The hosted server runs **1.5.0** over Streamable HTTP at `https://gribstream.com/mcp`. This repository contains its public listing, client setup and worked examples.
+Connect an assistant to [GribStream](https://gribstream.com/) to find a weather model, build a validated request or retrieve forecasts. The hosted server runs **1.7.0** over Streamable HTTP at `https://gribstream.com/mcp`. This repository contains its public listing, client setup and worked examples.
 
 **Try it without a token** after connecting your client.
 
@@ -18,6 +18,8 @@ Ten public tools cover discovery, request building and validation. The two weath
 | [Estimate solar generation in Denver](examples/request-workflows.md#solar-generation-in-denver) | Recover sunlight in each hour before applying an inverter limit |
 | [Estimate North Sea wind power](examples/request-workflows.md#north-sea-wind-power) | Compare averaging power with averaging wind speed |
 | [Replay a Houston forecast](examples/request-workflows.md#historical-temperature-cutoff) | Separate model initialization from publication time |
+| [Compare four GEFS runs](examples/request-workflows.md#compare-forecast-runs) | Track one valid hour in Central Park across all 31 members |
+| [Plot a native GFS grid](examples/request-workflows.md#dense-grid-visualization) | Read one compressed inline CSV file locally |
 | [Compare four GEFS members](examples/request-workflows.md#one-ensemble-run) | Use equal run bounds and align valid hours |
 | [Track a Montevideo wind revision](examples/request-workflows.md#wind-revisions-near-montevideo) | Reproduce the change from 6.78 to 8.91 m/s from a public sample |
 
@@ -168,18 +170,12 @@ The hosted server lists all 12 tools before sign-in. Only `gribstream_query_time
 
 ### Live Query Output
 
-Generated curl commands use `--compressed` to request and decode gzip automatically. Uncompressed responses still work. The inline size limit is unchanged.
+For a chat or plot, start with inline CSV. Both weather tools return the same format regardless of size. When the client can process files locally, use `"compression": "gzip"` alongside `dataset` and `request` for a dense grid. The [worked grid example](examples/request-workflows.md#dense-grid-visualization) shows how to read the single attachment.
 
-Authenticated live query tools support CSV, JSON, NDJSON, and Parquet results. Small CSV, JSON, and NDJSON results can be returned inline. Set `delivery=url` for dense grids or large results to receive a short-lived signed HTTPS `resource_link` to the complete file instead.
-
-- URL delivery works with CSV, JSON, NDJSON, and Parquet. Parquet always uses URL delivery.
-- Download the exact signed URL once without an API token. This consumes the MCP result; it is not a separate direct GribStream API request.
-- The 10 MB `max_bytes` limit applies only to inline MCP results. URL artifacts use a separate server-configured size limit, so omit `max_bytes` when using `delivery=url`.
-- For dense grids, prefer Parquet when a compatible reader is already installed; otherwise use CSV with `delivery=url`. Do not install a dependency or write a Parquet parser solely for one result.
-- Use one grid request and only split after an actual request or artifact-size error. If splitting is necessary, split time first, variables second, and space last.
-- `structuredContent` includes metadata such as `content_type`, `rows`, `bytes`, `columns`, `schema`, `delivery`, `cache_hit`, `signed_url_expires_at`, and `suggested_filename` when applicable.
-- Inline tabular results also include a preview plus `request_hash`, `response_hash`, and `result_hash`. Use `suggested_filename` when saving multiple results so repeated requests or comparisons do not overwrite earlier files.
-- Rows are streamed from parallel extraction and are not guaranteed to be sorted. Sort by `forecasted_time` for `/timeseries`, and by `forecasted_at` plus `forecasted_time` for `/runs`, before plotting or comparing time series.
+- Plain results allow 10 MB. Gzip allows 100 MB before compression and 10 MB after base64 encoding. Account limits and API credits still apply.
+- Read the original result once. A host may replay a weather query when you approve a file, which can use additional credits.
+- For downloads in clients with HTTPS access, choose `"delivery": "url"`. Parquet requires this mode. Keep signed links private.
+- Sort by location, run, valid time and member before comparing results. See [result delivery](docs/usage.md#result-delivery) for file types, limits and ordering.
 
 ## Links
 

@@ -2,7 +2,10 @@
 
 All notable listing and metadata changes for GribStream MCP are tracked here.
 
-## Unreleased
+## 1.7.0
+
+- Document opt-in inline gzip for CSV, JSON and NDJSON, with a complete grid example and local decoding instructions. Plain results keep their previous formats and limits.
+- Include the run filters introduced in hosted 1.6.0. Compare forecasts for the same valid time across four GEFS runs or request specific lead times.
 
 - Add an installable forecast backtesting skill with an offline Montevideo wind replay and request examples for exact runs and historical cutoffs.
 

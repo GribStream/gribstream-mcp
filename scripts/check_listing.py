@@ -58,7 +58,15 @@ def check(listing, schema, card):
         jsonschema.validate(data, tools["gribstream_validate_request"]["inputSchema"])
         endpoint = data.pop("endpoint")
         jsonschema.validate(data, tools[f"gribstream_build_{endpoint}_request"]["inputSchema"])
-    print(f"Hosted MCP {version}: {len(tools)} tools, {len(examples)} request examples checked")
+    queries = sorted((ROOT / "examples/queries").glob("*/*.json"))
+    if not queries:
+        raise ValueError("Missing live query examples")
+    for path in queries:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        endpoint = path.parent.name
+        jsonschema.validate(data, tools[f"gribstream_query_{endpoint}"]["inputSchema"])
+    print(f"Hosted MCP {version}: {len(tools)} tools, {len(examples) + len(queries)} "
+          "examples checked")
 
 
 if __name__ == "__main__":

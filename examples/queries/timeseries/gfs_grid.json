@@ -1,0 +1,10 @@
+{
+  "dataset": "gfs",
+  "accept": "text/csv",
+  "compression": "gzip",
+  "request": {
+    "grid": {"minLatitude": -37.5, "maxLatitude": 37.25, "minLongitude": -50, "maxLongitude": 49.75, "step": 0.25},
+    "variables": [{"name": "TMP", "level": "2 m above ground", "info": "", "alias": "t_k"}],
+    "timesList": ["2026-12-30T12:00:00Z"]
+  }
+}

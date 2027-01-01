@@ -28,7 +28,6 @@
         "lon": -56.25
       }
     ],
-    "minLeadTime": "6h",
-    "maxLeadTime": "24h"
+    "validTime": {"timesList": ["2026-12-11T00:00:00Z"]}
   }
 }

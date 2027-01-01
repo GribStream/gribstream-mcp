@@ -74,19 +74,23 @@ A typical AI workflow is:
 3. Use aliases for variables that feed expressions.
 4. Build a `/timeseries` or `/runs` request.
 5. Validate the request.
-6. Run the query through authenticated MCP, or run the generated `curl` command with your API token. For dense grids or large results, use `delivery=url`.
+6. Run the query through authenticated MCP, or run the generated `curl` command with your API token.
 
 ## Result Delivery
 
-Authenticated live query tools support CSV, JSON, NDJSON, and Parquet. Small text results may be returned inline. For dense grids or large tabular results, set `delivery=url` to receive a short-lived signed HTTPS `resource_link` to the complete file.
+Choose file options beside `dataset` and `request` on either authenticated query tool. Keep them out of the weather request body. The response format depends on the options you select. Refresh the tool list if a connected client still shows an older schema.
 
-Download the exact returned URL once with the client's normal HTTPS or file-download capability. The signed URL needs no API token: downloading it is consumption of the selected MCP result, not a separate direct GribStream API request. Do not look for an MCP `resources/read` operation or repeat the weather query merely to obtain the file bytes.
+| Selection | Result | Original byte limit |
+| --- | --- | ---: |
+| Omit `compression` or use `"identity"` | CSV by default, CSV and NDJSON as text resources, JSON in `structuredContent` | 10,000,000 |
+| `"compression": "gzip"` | One base64 text file containing compressed CSV, JSON or NDJSON | 100,000,000 |
+| `"delivery": "url"` | A short-lived signed HTTPS link for CSV, JSON, NDJSON or Parquet | Separate artifact limit |
 
-The MCP `max_bytes` field controls inline results and has a 10,000,000-byte maximum. It does not limit URL-delivered artifacts. Omit `max_bytes` when using `delivery=url`; the API applies a separate server-configured artifact limit.
+For inline delivery, `max_bytes` limits the original bytes and defaults to the maximum shown. A compressed attachment also has a 10,000,000-byte limit **after** base64 encoding. Its metadata reports `bytes` for the attachment and `uncompressed_bytes` for the original. Oversized responses fail without switching formats. Generated curl commands use `--compressed` for HTTP transfer independently of these options.
 
-For dense grids, use one grid request. Prefer `application/vnd.apache.parquet` when a compatible reader is already available; otherwise use `text/csv` with `delivery=url`. Do not install a Parquet dependency or write a parser solely for one response. Only split after a real request or artifact-size error, and split by time before variables and by variables before space.
+Use one grid within the account limit for a map. If the client can read files locally, follow the [gzip example](../examples/request-workflows.md#dense-grid-visualization). Keep encoded data out of chat. Check for the original file before requesting data again. Some hosts replay the call during file approval, which can consume credits twice. If a request exceeds a limit, split by time first, variables second and space last.
 
-URL-delivered results include metadata such as `content_type`, `rows`, `bytes`, `delivery`, `cache_hit`, `generated_at`, `signed_url_expires_at`, and `suggested_filename` in `structuredContent`. Inline results include format-specific data or resources plus a short preview and identity hashes.
+For an explicit download, omit `compression` and `max_bytes`. Parquet always requires URL delivery. Use the saved attachment if available or fetch the exact signed link once with an HTTPS client. Keep it private and omit the API token. The link expires at `signed_url_expires_at`. A chat sandbox may have no access to external links.
 
 ## Saving Query Results
 
@@ -107,6 +111,8 @@ For comparison or plotting workflows:
 | `/runs` | `forecastedFrom` and `forecastedUntil` both inclusive | Specific model initializations |
 
 Use a list or a range. All timestamps need explicit offsets. Setting both run bounds to the same instant selects a single run. For historical simulations use `asOf` on `/timeseries` to restrict model initialization. Publication and indexing can occur later.
+
+On `/runs`, keep the run selection and optionally add `validTime` for targets, `leadTimes` for exact offsets, or both for their intersection. A target alone searches the dataset horizon unless you set lead bounds. Omit lead bounds when using exact offsets. Empty lists and empty target objects add no restriction. Omitting both filters keeps the usual defaults. See [four runs for one target](../examples/request-workflows.md#compare-forecast-runs).
 
 For grid alignment, add `"includeMetadata": ["native_coordinate"]` to the request on supported datasets. Compare `native_lat` and `native_lon` with your requested coordinates. The optional `index_updated_at` field describes an index update and cannot prove when the data first became available.
 
